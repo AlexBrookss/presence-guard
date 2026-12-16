@@ -169,6 +169,24 @@ presence-guard --setup            # 生成配置、应用菜单/登录自启动�
 Python 3.7/3.10 的 numpy wheel（`PY_ABIS="37 38 39 310"` 可全量），
 比早期 117 MB 的全家桶小很多。
 
+### GitHub Release 自动构建
+
+仓库通过 GitHub Actions（`.github/workflows/release.yml`）自动测试并打包：
+
+- 推送 `v*` 标签（例如 `v0.1.0`）时：运行单元测试 → 构建精简版与离线版
+  deb → 创建 GitHub Release 并上传两个 deb 与 `SHA256SUMS.txt`；
+- 在 Actions 页面手动触发 `workflow_dispatch`：只运行测试并构建，
+  产物保存在该次运行的 Artifacts 中，不创建 Release。
+
+发布新版本的步骤：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Release 下载页：<https://github.com/AlexBrookss/presence-guard/releases>
+
 ### 一键安装（源码，开发者用）
 
 ```bash
