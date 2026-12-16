@@ -140,7 +140,7 @@ org.freedesktop.Notifications 由 DDE 通知服务提供
 - `python3-venv`、`python3-gi`、`python3-pyqt5`（面板用，deb 已声明依赖）
 - 可选 `xprintidle`（deb 的 Recommends）：键鼠活跃时跳过摄像头，
   是低性能机器最有效的省资源手段；没有它会退化为每 60 秒都打开摄像头。
-- `chinesecalendar`（pip）：法定节假日与调休识别（离线 deb 内置 wheel）。
+- `chinesecalendar==1.12.0`（pip）：法定节假日与调休识别（含 2027 年数据，离线 deb 内置 wheel）。
 - 摄像头 `/dev/video0`（或其它 V4L2 设备）
 - 当前用户在 `video` 组，或设备 ACL 已授予当前用户读写权限：
 
@@ -160,7 +160,7 @@ sudo usermod -aG video "$USER"
 ```bash
 bash scripts/build-deb.sh          # 精简版（默认，约 4 MB）：安装时联网装依赖
 FULL=1 bash scripts/build-deb.sh   # 离线版（约 85 MB）：wheel 内置，适合内网
-sudo dpkg -i dist/presence-guard_0.1.0_amd64.deb
+sudo dpkg -i dist/presence-guard_0.1.1_amd64.deb
 presence-guard --setup            # 生成配置、应用菜单/登录自启动并启用服务
 ```
 
@@ -173,7 +173,7 @@ Python 3.7/3.10 的 numpy wheel（`PY_ABIS="37 38 39 310"` 可全量），
 
 仓库通过 GitHub Actions（`.github/workflows/release.yml`）自动测试并打包：
 
-- 推送 `v*` 标签（例如 `v0.1.0`）时：运行单元测试 → 构建精简版与离线版
+- 推送 `v*` 标签（例如 `v0.1.1`）时：运行单元测试 → 构建精简版与离线版
   deb → 创建 GitHub Release 并上传两个 deb 与 `SHA256SUMS.txt`；
 - 在 Actions 页面手动触发 `workflow_dispatch`：只运行测试并构建，
   产物保存在该次运行的 Artifacts 中，不创建 Release。
@@ -181,8 +181,8 @@ Python 3.7/3.10 的 numpy wheel（`PY_ABIS="37 38 39 310"` 可全量），
 发布新版本的步骤：
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.1
+git push origin v0.1.1
 ```
 
 Release 下载页：<https://github.com/AlexBrookss/presence-guard/releases>
@@ -482,12 +482,13 @@ models/           # nanodet.onnx, yunet.onnx
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-当前 69 个单元测试覆盖：工牌 ROI/HSV 投票、提醒次数上限与窗口重置、
+当前 71 个单元测试覆盖：工牌 ROI/HSV 投票、提醒次数上限与窗口重置、
 10 秒无人确认、空闲门控、摄像头异常不锁屏、锁屏期间不碰摄像头，
 以及四张真实摄像头画面（挂绳+卡片 / 只有挂绳碎片 / 完全摘下且有蓝色风扇 /
 深蓝衣服带蓝色斑点）
-在两种模式下的回归测试，以及节假日/状态文件/控制 socket/缓存清理/手动工牌
-检查/解锁后不重复锁屏/节假日不锁屏/摄像头暂停恢复/摄像头切换持久化。
+在两种模式下的回归测试，以及 2027 年节假日/调休、状态文件/控制 socket/
+缓存清理/手动工牌检查/解锁后不重复锁屏/节假日不锁屏/摄像头暂停恢复/
+摄像头切换持久化。
 
 ---
 

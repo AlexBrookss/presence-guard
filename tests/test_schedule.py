@@ -115,6 +115,22 @@ class ChineseHolidayTests(unittest.TestCase):
             self.assertEqual(self.schedule.is_workday(day),
                              bool(chinese_calendar.is_workday(day)), str(day))
 
+    def test_data_covers_2027(self):
+        # chinesecalendar 1.12.0 adds the 2027 calendar (2026 was the
+        # previous upper bound in 1.11.0).
+        import chinese_calendar
+        new_year = dt.date(2027, 1, 1)   # Friday, public holiday
+        make_up = dt.date(2027, 2, 14)   # Sunday, make-up workday
+        self.assertFalse(chinese_calendar.is_workday(new_year))
+        self.assertTrue(chinese_calendar.is_workday(make_up))
+        self.assertFalse(self.schedule.is_workday(new_year))
+        self.assertTrue(self.schedule.is_workday(make_up))
+
+    def test_2027_slots_use_holiday_calendar(self):
+        nxt = self.schedule.next_slot_after(dt.datetime(2027, 1, 1, 9, 0))
+        # Jan 1-3 are the New Year holiday; the next workday is Monday Jan 4.
+        self.assertEqual(nxt, dt.datetime(2027, 1, 4, 9, 30))
+
     def test_out_of_range_falls_back_to_weekdays(self):
         # Years beyond the package data raise NotImplementedError; the
         # schedule falls back to the configured weekday set.

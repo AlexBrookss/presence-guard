@@ -4,7 +4,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="${VERSION:-0.1.0}"
+VERSION="${VERSION:-0.1.1}"
 # slim (default): no bundled wheels, dependencies are downloaded at install
 # time (~4 MB deb).  FULL=1: offline deb with bundled wheels (~80 MB).
 FULL="${FULL:-0}"
@@ -35,7 +35,7 @@ if [[ "$FULL" == "1" ]]; then
     echo "==> 下载依赖 wheel（离线安装用）"
     python3 -m pip download --disable-pip-version-check --no-deps --only-binary=:all: \
         -i "$PIP_INDEX" -d "$WHEELS" \
-        opencv-python-headless==4.10.0.84 tomli==2.0.1 chinesecalendar==1.11.0 \
+        opencv-python-headless==4.10.0.84 tomli==2.0.1 chinesecalendar==1.12.0 \
         pip==23.3.2
     # numpy is ABI-specific: bundle wheels for the selected Python versions.
     for ABI in $PY_ABIS; do
